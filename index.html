@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>غريبان</title>
+<meta name="description" content="دردشة نصية عشوائية مع شخص غريب، مثل Omegle أو Two Strangers. تضغط ابدأ فيوصلك الموقع بشخص آخر فاتح الصفحة، وتتكلمون بدون تسجيل أو أسماء، ومع زر تخطّي للانتقال لشخص جديد. تصميم بشريط أخضر غامق ولون مرجاني ونافذة دردشة كبيرة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1a1b);--ink:light-dark(#10282c,#eef3f1);--mut:light-dark(#5b6f70,#9fb3b1);--card:light-dark(#f4f8f7,#112829);--line:light-dark(#d7e3e1,#1f3d3d);--them:light-dark(#dcefeb,#1b4141);--teal:#0f3d3e;--acc:#ff5a3c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--teal);color:#fff}
+.bar{max-width:1000px;margin:auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:700;font-size:22px;display:flex;align-items:center;gap:10px}
+.dots{display:inline-flex}.dots i{width:16px;height:16px;border-radius:50%;background:var(--acc);display:block}.dots i+i{background:#9fe3d6;margin-inline-start:-6px}
+.pill{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font-size:14px;display:flex;align-items:center;gap:8px}
+.pill b{width:9px;height:9px;border-radius:50%;background:#5ee08a;display:block}
+.hero{max-width:1000px;margin:auto;padding:22px 16px 26px}
+.hero h1{margin:0;font-size:clamp(32px,6vw,50px);line-height:1.1}
+.hero p{margin:8px 0 0;color:#cfe3df;max-width:60ch}
+</style>
+<header class="top">
+  <div class="bar">
+    <div class="logo"><span class="dots"><i></i><i></i></span>غريبان</div>
+    <div class="pill"><b></b><span id="online">—</span> متصل الآن</div>
+  </div>
+  <div class="hero">
+    <h1>تكلّم مع شخص جديد</h1>
+    <p>دردشة نصية عشوائية بدون تسجيل وبدون أسماء. ضغطة وحدة وتنربط بغريب، والرسائل ما تنحفظ في أي مكان.</p>
+  </div>
+</header>
+
+<style>
+main{max-width:1000px;margin:auto;padding:18px 16px 8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;height:min(64vh,560px);min-height:380px;overflow:hidden}
+#log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:8px}
+.me,.them{max-width:78%;padding:9px 14px;border-radius:18px;overflow-wrap:anywhere;white-space:pre-wrap}
+.me{align-self:flex-start;background:var(--acc);color:#fff;border-end-start-radius:6px}
+.them{align-self:flex-end;background:var(--them);border-end-end-radius:6px}
+.sys{align-self:center;color:var(--mut);font-size:14px;text-align:center;padding:4px 10px}
+.empty{margin:auto;text-align:center;color:var(--mut);max-width:32ch}
+.empty strong{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+#typing{padding:0 18px 6px;font-size:14px;color:var(--mut)}
+.row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--bg)}
+#inp{flex:1;font-size:16px;padding:0 14px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#inp:disabled{opacity:.55}
+.row button{min-height:48px;padding:0 18px;border-radius:14px;border:0;cursor:pointer;font-weight:600;white-space:nowrap}
+#skip{background:var(--teal);color:#fff}
+#send{background:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);margin:10px 4px 0}
+@media(max-width:520px){.row button{padding:0 13px}.hint kbd{display:none}}
+kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 5px}
+</style>
+<main>
+  <section class="box" aria-label="المحادثة">
+    <div id="log" aria-live="polite">
+      <div class="empty" id="empty"><strong>جاهز تتعرف على أحد؟</strong>اضغط «ابدأ» ونوصلك بأول شخص متصل.</div>
+    </div>
+    <div id="typing" hidden>الغريب يكتب…</div>
+    <form class="row" id="form">
+      <button type="button" id="skip" disabled>جارٍ الاتصال…</button>
+      <input id="inp" maxlength="500" autocomplete="off" placeholder="اكتب رسالتك…" disabled aria-label="الرسالة">
+      <button type="submit" id="send" disabled>إرسال</button>
+    </form>
+  </section>
+  <p class="hint">تخطّي <kbd>Esc</kbd> · إرسال <kbd>Enter</kbd> · كل رسالة حدها 500 حرف</p>
+</main>
+
+<style>
+footer{max-width:1000px;margin:auto;padding:22px 16px 40px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer b{color:var(--ink);font-weight:600}
+</style>
+<footer>
+  <b>كن لطيفاً مع الشخص اللي على الطرف الثاني.</b>
+  <span>لا تشارك معلوماتك الشخصية مع الغرباء.</span>
+</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const log=$('#log'),inp=$('#inp'),skip=$('#skip'),send=$('#send'),typing=$('#typing'),online=$('#online'),form=$('#form');
+let state='off',typT=0,typOn=false;
+function add(cls,txt){const e=$('#empty');if(e)e.remove();const d=document.createElement('div');d.className=cls;d.textContent=txt;log.append(d);log.scrollTop=log.scrollHeight}
+function set(s){
+  state=s;const live=s==='chat';
+  inp.disabled=!live;send.disabled=!live;skip.disabled=s==='off';
+  skip.textContent={off:'جارٍ الاتصال…',idle:'ابدأ',wait:'إلغاء',chat:'تخطّي',ended:'محادثة جديدة'}[s];
+  if(!live)typing.hidden=true;
+  if(live)inp.focus();
+}
+const io_=io();
+io_.on('connect',()=>{if(state==='off'){set('idle')}else if(state==='wait'){io_.emit('find')}});
+io_.on('disconnect',()=>{if(state==='chat')add('sys','انقطع الاتصال.');set('off')});
+io_.on('online',n=>{online.textContent=n});
+io_.on('waiting',()=>{set('wait')});
+io_.on('matched',()=>{set('chat');add('sys','تم الربط بغريب. قل له مرحبا 👋')});
+io_.on('msg',t=>{if(state==='chat'&&typeof t==='string'){typing.hidden=true;add('them',t)}});
+io_.on('typing',on=>{if(state==='chat')typing.hidden=!on});
+io_.on('slow',()=>add('sys','على راحتك، ترسل بسرعة.'));
+io_.on('ended',r=>{if(state!=='chat')return;add('sys',r==='left'?'الغريب طلع من الموقع.':'الغريب أنهى المحادثة.');set('ended')});
+function search(){log.textContent='';add('sys','جارٍ البحث عن غريب…');set('wait');io_.emit('find')}
+skip.addEventListener('click',()=>{
+  if(state==='idle'||state==='ended')search();
+  else if(state==='wait'){io_.emit('stop');add('sys','أوقفت البحث.');set('idle')}
+  else if(state==='chat')search();
+});
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const x=inp.value.trim().slice(0,500);
+  if(!x||state!=='chat')return;
+  io_.emit('msg',x);add('me',x);inp.value='';
+  if(typOn){typOn=false;io_.emit('typing',false)}
+});
+inp.addEventListener('input',()=>{
+  if(state!=='chat')return;
+  const on=!!inp.value;
+  if(on!==typOn){typOn=on;io_.emit('typing',on)}
+  clearTimeout(typT);
+  typT=setTimeout(()=>{if(typOn){typOn=false;io_.emit('typing',false)}},2500);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!skip.disabled){e.preventDefault();skip.click()}});
+}
+</script>
+</body>
+</html>
