@@ -6,6 +6,12 @@
 <title>777</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23ff5a3c%22%2F%3E%3Cpath%20d%3D%22M11%2011h18l-9%2019%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2230%22%20r%3D%223.2%22%20fill%3D%22%239fe3d6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="دردشة نصية عشوائية مع شخص غريب، مثل Omegle أو Two Strangers. تضغط ابدأ فيوصلك الموقع بشخص آخر فاتح الصفحة، وتتكلمون بدون تسجيل أو أسماء، ومع زر تخطّي للانتقال لشخص جديد. تصميم بشريط أخضر غامق ولون مرجاني ونافذة دردشة كبيرة.">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f3d3e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="777">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -83,10 +89,14 @@ kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;p
 <style>
 footer{max-width:1000px;margin:auto;padding:22px 16px 40px;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
 footer b{color:var(--ink);font-weight:600}
+#inst{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+#ios{flex-basis:100%;color:var(--ink)}
 </style>
 <footer>
   <b>كن لطيفاً مع الشخص اللي على الطرف الثاني.</b>
   <span>لا تشارك معلوماتك الشخصية مع الغرباء.</span>
+  <button type="button" id="inst" hidden>📲 ثبّت التطبيق</button>
+  <span id="ios" hidden>في Safari اضغط زر المشاركة ⬆️ وبعدها «إضافة إلى الشاشة الرئيسية».</span>
 </footer>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -136,5 +146,7 @@ inp.addEventListener('input',()=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!skip.disabled){e.preventDefault();skip.click()}});
 }
 </script>
+<script>{let dp=null;const ib=document.getElementById('inst'),ih=document.getElementById('ios');const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!sa)ib.hidden=false});if(ios&&!sa)ib.hidden=false;ib.addEventListener('click',async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;ib.hidden=true}else if(ios){ih.hidden=!ih.hidden}});addEventListener('appinstalled',()=>{ib.hidden=true;ih.hidden=true})}</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

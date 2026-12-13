@@ -9,6 +9,10 @@ const io = new Server(server, { maxHttpBufferSize: 64000 });
 
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "index.html")));
 app.get("/video", (_req, res) => res.sendFile(path.join(__dirname, "video.html")));
+// app files (PWA): manifest, service worker and icons
+for (const f of ["manifest.json", "sw.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png"]) {
+  app.get("/" + f, (_req, res) => res.sendFile(path.join(__dirname, f)));
+}
 app.get("/health", (_req, res) => res.send("ok"));
 
 const MAX_LEN = 500;
