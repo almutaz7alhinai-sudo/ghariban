@@ -64,6 +64,7 @@ footer{max-width:1200px;margin:auto;padding:6px 16px 30px;color:var(--mut);font-
     <div class="tools">
       <button type="button" id="mic" aria-pressed="false" disabled>🎤 كتم</button>
       <button type="button" id="cam" aria-pressed="false" disabled>📷 إطفاء</button>
+      <button type="button" id="scr" aria-pressed="false" disabled>🖥️ شارك الشاشة</button>
     </div>
   </section>
   <section class="side" aria-label="الدردشة">
@@ -83,9 +84,11 @@ footer{max-width:1200px;margin:auto;padding:6px 16px 30px;color:var(--mut);font-
 {
 const $=s=>document.querySelector(s);
 const log=$('#log'),inp=$('#inp'),skip=$('#skip'),send=$('#send'),typing=$('#typing'),online=$('#online'),form=$('#form');
-const rv=$('#rv'),lv=$('#lv'),ov=$('#ov'),mic=$('#mic'),cam=$('#cam');
+const rv=$('#rv'),lv=$('#lv'),ov=$('#ov'),mic=$('#mic'),cam=$('#cam'),scr=$('#scr');
+const canShare=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+if(!canShare)scr.hidden=true;
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
-let state='off',local=null,pc=null,pend=[],typT=0,typOn=false;
+let state='off',local=null,pc=null,pend=[],typT=0,typOn=false,screen=null;
 
 function add(cls,txt){const d=document.createElement('div');d.className=cls;d.textContent=txt;log.append(d);log.scrollTop=log.scrollHeight}
 function overlay(t,s){if(!t){ov.hidden=true;return}ov.hidden=false;ov.innerHTML='';const w=document.createElement('div'),b=document.createElement('strong');b.textContent=t;w.append(b,s||'');ov.append(w)}
@@ -94,6 +97,7 @@ function set(s){
   inp.disabled=!live;send.disabled=!live;skip.disabled=s==='off';
   skip.textContent={off:'جارٍ الاتصال…',idle:'ابدأ',media:'…',wait:'إلغاء',chat:'تخطّي',ended:'التالي'}[s];
   if(!live)typing.hidden=true;
+  scr.disabled=!live;
 }
 
 async function getMedia(){
@@ -109,8 +113,33 @@ async function getMedia(){
 }
 
 function closePc(){
+  endShare(false);rv.style.objectFit='';
   if(pc){pc.ontrack=pc.onicecandidate=pc.onconnectionstatechange=null;try{pc.close()}catch(e){}pc=null}
   pend=[];rv.srcObject=null;
+}
+async function startShare(){
+  if(!pc||screen||!canShare)return;
+  let st;
+  try{st=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15}},audio:false})}catch(e){return}
+  if(!pc){st.getTracks().forEach(t=>t.stop());return}
+  screen=st;const t=st.getVideoTracks()[0];
+  const snd=pc.getSenders().find(x=>x.track&&x.track.kind==='video');
+  if(!snd){endShare(false);return}
+  try{await snd.replaceTrack(t)}catch(e){endShare(false);return}
+  t.onended=()=>endShare(true);
+  lv.srcObject=screen;lv.style.transform='none';lv.style.objectFit='contain';
+  scr.setAttribute('aria-pressed','true');scr.textContent='⏹ أوقف المشاركة';
+  io_.emit('signal',{scr:true});add('sys','تشارك شاشتك الحين.');
+}
+function endShare(tell){
+  if(!screen)return;
+  const st=screen;screen=null;st.getTracks().forEach(t=>{t.onended=null;t.stop()});
+  const cv=local&&local.getVideoTracks()[0];
+  const snd=pc&&pc.getSenders().find(x=>x.track===null||x.track&&x.track.kind==='video');
+  if(snd&&cv)snd.replaceTrack(cv).catch(()=>{});
+  lv.srcObject=local;lv.style.transform='';lv.style.objectFit='';
+  scr.setAttribute('aria-pressed','false');scr.textContent='🖥️ شارك الشاشة';
+  if(tell&&pc){io_.emit('signal',{scr:false});add('sys','وقفت مشاركة الشاشة.')}
 }
 function makePc(init){
   closePc();
@@ -127,6 +156,7 @@ function makePc(init){
 }
 async function onSignal(d){
   if(!pc||state!=='chat'||!d)return;
+  if(typeof d.scr==='boolean'){rv.style.objectFit=d.scr?'contain':'';add('sys',d.scr?'الغريب يشارك شاشته.':'الغريب وقف مشاركة الشاشة.');return}
   try{
     if(d.sdp&&typeof d.sdp.type==='string'){
       await pc.setRemoteDescription(d.sdp);
@@ -160,6 +190,7 @@ skip.addEventListener('click',()=>{
   else if(state==='chat'){closePc();search()}
 });
 mic.addEventListener('click',()=>{if(!local)return;const on=mic.getAttribute('aria-pressed')!=='true';for(const t of local.getAudioTracks())t.enabled=!on;mic.setAttribute('aria-pressed',on);mic.textContent=on?'🔇 مكتوم':'🎤 كتم'});
+scr.addEventListener('click',()=>{if(screen)endShare(true);else startShare()});
 cam.addEventListener('click',()=>{if(!local)return;const on=cam.getAttribute('aria-pressed')!=='true';for(const t of local.getVideoTracks())t.enabled=!on;cam.setAttribute('aria-pressed',on);cam.textContent=on?'📷 مطفية':'📷 إطفاء'});
 form.addEventListener('submit',e=>{
   e.preventDefault();const x=inp.value.trim().slice(0,500);
